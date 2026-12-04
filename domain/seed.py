@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from domain import discovery, editions, lessons, notebooks, specimens
+from domain import discovery, editions, lessons, notebooks, scheduling, specimens
 from runtime.errors import BusinessError
 
 HERE=Path(__file__).resolve().parents[1]/"fixtures"
@@ -53,5 +53,13 @@ def demo(conn):
     else:
         raise RuntimeError("Unsafe specimen was cleared for a contact lesson")
     view=discovery.search(conn,{"query":"GEAR-FAN","contact":False},"viewer")
+    concurrent={"slot":"SAT-AM","instructor":"Zhou Bench","lessons":[
+        {"lesson":"CLASS-TOOTH","query":"hobbnig spur","mode":"view","minutes":22,"themes":["THEME-TOOTH"]},
+        {"lesson":"CLASS-EDGE","query":"pinion saw","mode":"view","minutes":22,"themes":["THEME-EDGE"]},
+        {"lesson":"CLASS-TOY","query":"ratchet clockwork","mode":"view","minutes":22,"themes":["THEME-MOTION"]},
+    ]}
+    advice=scheduling.recommend(conn,concurrent,"operator")
+    booking=scheduling.adopt(conn,{"recommendation":advice["recommendation"],"plan":"PLAN-DEMO"},"operator")
     return {"search":selection,"unsafe_kit":denied,"display_alternative":view,
+            "lesson_recommendation":advice,"lesson_plan":booking,
             "edition":editions.report(conn,{"edition":"ED-FIRST"},"operator")}
